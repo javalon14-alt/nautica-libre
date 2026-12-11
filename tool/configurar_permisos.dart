@@ -27,6 +27,9 @@ bool _android() {
     'android.permission.ACCESS_FINE_LOCATION',
     'android.permission.ACCESS_COARSE_LOCATION',
     'android.permission.WAKE_LOCK',
+    'android.permission.FOREGROUND_SERVICE',
+    'android.permission.FOREGROUND_SERVICE_LOCATION',
+    'android.permission.POST_NOTIFICATIONS',
   ];
   final missing = perms.where((p) => !xml.contains('"$p"')).toList();
   if (missing.isEmpty) {
@@ -68,6 +71,11 @@ bool _ios() {
       added++;
     }
   });
+  // GPS en segundo plano (grabar recorridos con la pantalla apagada).
+  if (!plist.contains('<key>UIBackgroundModes</key>')) {
+    sb.write('\t<key>UIBackgroundModes</key>\n\t<array>\n\t\t<string>location</string>\n\t</array>\n');
+    added++;
+  }
   if (added == 0) {
     stdout.writeln('✓ iOS ya tenía los permisos');
     return true;

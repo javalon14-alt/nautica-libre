@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
@@ -35,18 +36,44 @@ class GpsService extends ChangeNotifier {
       return;
     }
     status = 'GPS activo';
-    _sub = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.bestForNavigation,
-        distanceFilter: 0,
-      ),
-    ).listen((p) {
+    _sub = Geolocator.getPositionStream(locationSettings: _settings()).listen((p) {
       position = p;
       notifyListeners();
     }, onError: (_) {
       status = 'Error de GPS';
       notifyListeners();
     });
+  }
+
+  /// Ajustes para que el GPS siga funcionando con la pantalla apagada
+  /// (necesario para grabar recorridos y para la alarma AIS).
+  LocationSettings _settings() {
+    if (Platform.isAndroid) {
+      return AndroidSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        distanceFilter: 0,
+        intervalDuration: const Duration(seconds: 2),
+        foregroundNotificationConfig: const ForegroundNotificationConfig(
+          notificationTitle: 'Náutica Libre',
+          notificationText: 'Usando el GPS para la navegación',
+          enableWakeLock: true,
+        ),
+      );
+    }
+    if (Platform.isIOS) {
+      return AppleSettings(
+        accuracy: LocationAccuracy.bestForNavigation,
+        activityType: ActivityType.otherNavigation,
+        distanceFilter: 0,
+        pauseLocationUpdatesAutomatically: false,
+        showBackgroundLocationIndicator: true,
+        allowBackgroundLocationUpdates: true,
+      );
+    }
+    return const LocationSettings(
+      accuracy: LocationAccuracy.bestForNavigation,
+      distanceFilter: 0,
+    );
   }
 
   @override

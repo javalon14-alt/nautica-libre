@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'ais/ais_manager.dart';
 import 'charts/offline_tiles.dart';
 import 'gps/gps_service.dart';
+import 'nav/nav_data.dart';
+import 'nav/route_navigator.dart';
+import 'nav/track_recorder.dart';
 import 'screens/map_screen.dart';
 import 'settings.dart';
 
@@ -13,7 +16,11 @@ class AppServices {
   final ChartDownloader downloader;
   final GpsService gps;
   final AisManager ais;
-  AppServices(this.settings, this.cache, this.downloader, this.gps, this.ais);
+  final NavStore store;
+  final TrackRecorder recorder;
+  final RouteNavigator navigator;
+  AppServices(this.settings, this.cache, this.downloader, this.gps, this.ais,
+      this.store, this.recorder, this.navigator);
 }
 
 Future<void> main() async {
@@ -23,12 +30,17 @@ Future<void> main() async {
   final cache = TileCache();
   await cache.init();
   cache.maxAge = Duration(days: settings.cacheDays);
+  final store = NavStore();
+  await store.init();
   final services = AppServices(
     settings,
     cache,
     ChartDownloader(cache),
     GpsService(),
     AisManager(settings),
+    store,
+    TrackRecorder(store),
+    RouteNavigator(),
   );
   runApp(NauticaApp(services));
 }
