@@ -63,7 +63,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             SwitchListTile(
               title: const Text('Profundidades en color'),
-              subtitle: const Text('Batimetría EMODnet en lugar del mapa base'),
+              subtitle: const Text('Batimetría EMODnet con la costa oficial del IHM, '
+                  'en lugar del mapa IGN'),
               value: st.showDepthColors,
               onChanged: (v) => setState(() => st.showDepthColors = v),
             ),

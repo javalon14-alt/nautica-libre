@@ -29,8 +29,10 @@ class _MapScreenState extends State<MapScreen> {
 
   AppServices get s => widget.s;
 
+  // Modo normal: mapa IGN (costa nítida). Modo profundidades: colores de
+  // EMODnet con la línea de costa oficial del IHM encima.
   List<TileSource> get _activeSources => [
-        s.settings.showDepthColors ? emodnetDepth : emodnetBase,
+        if (s.settings.showDepthColors) ...[emodnetDepth, ihmCoast] else ignBase,
         if (s.settings.showSeamarks) openSeaMap,
       ];
 
@@ -71,7 +73,7 @@ class _MapScreenState extends State<MapScreen> {
         content: const Text(
             'Esta app es una ayuda a la navegación y NO sustituye a las cartas '
             'oficiales ni a los equipos reglamentarios.\n\n'
-            'Las cartas que descarga (EMODnet y OpenSeaMap) son públicas pero no '
+            'Las cartas que descarga (IGN, IHM, EMODnet y OpenSeaMap) son públicas pero no '
             'están certificadas para navegación. El AIS solo muestra barcos que '
             'emiten AIS.'),
         actions: [
@@ -258,6 +260,8 @@ class _MapScreenState extends State<MapScreen> {
         RichAttributionWidget(
           alignment: AttributionAlignment.bottomLeft,
           attributions: [
+            TextSourceAttribution('CC BY 4.0 scne.es (IGN)'),
+            TextSourceAttribution('CC BY 4.0 Instituto Hidrográfico de la Marina'),
             TextSourceAttribution('EMODnet Bathymetry'),
             TextSourceAttribution('OpenSeaMap / OpenStreetMap'),
           ],
